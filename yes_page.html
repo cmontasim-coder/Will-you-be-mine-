@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Yes!</title>
+  <style>
+    html,body{height:100%;margin:0;background:#fff;display:flex;align-items:center;justify-content:center;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+    #floatingPng{position:fixed;width:500px;height:500px;left:50%;top:50%;transition:left 1s cubic-bezier(.22,.9,.32,1),top 1s cubic-bezier(.22,.9,.32,1);cursor:grab;pointer-events:auto;animation:floatMagic 4.2s ease-in-out infinite;transform-origin:50% 50%;z-index:10}
+    #floatingPng img{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 30px rgba(255,90,160,0.18)) saturate(1.15)}
+    @keyframes floatMagic{
+      0%{transform:translateY(0px) rotate(-3deg) scale(1)}
+      50%{transform:translateY(-20px) rotate(4deg) scale(1.04);filter:drop-shadow(0 26px 40px rgba(255,100,170,0.25)) hue-rotate(12deg)}
+      100%{transform:translateY(0px) rotate(-3deg) scale(1)}
+    }
+    .flood-heart{position:fixed;pointer-events:none;z-index:5;animation:floodFall linear forwards;opacity:0}
+    .flood-heart img{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 10px rgba(255,90,160,0.3))}
+    @keyframes floodFall{
+      0%  {opacity:0;transform:translateY(-150px) rotate(var(--rot)) scale(0.6)}
+      8%  {opacity:1}
+      90% {opacity:0.8}
+      100%{opacity:0;transform:translateY(110vh) rotate(calc(var(--rot) + 30deg)) scale(var(--sc))}
+    }
+
+    /* I Love You flashes */
+    .love-flash{
+      position:fixed;
+      pointer-events:none;
+      z-index:15;
+      font-family:'Georgia',serif;
+      font-style:italic;
+      font-weight:bold;
+      white-space:nowrap;
+      animation:flashIn linear forwards;
+      text-shadow:0 0 20px currentColor, 0 0 40px currentColor;
+    }
+    @keyframes flashIn{
+      0%  {opacity:0;transform:translate(-50%,-50%) scale(0.4) rotate(var(--rot))}
+      15% {opacity:1;transform:translate(-50%,-50%) scale(1.1) rotate(var(--rot))}
+      40% {opacity:1;transform:translate(-50%,-50%) scale(1)   rotate(var(--rot))}
+      75% {opacity:1;transform:translate(-50%,-50%) scale(1)   rotate(var(--rot))}
+      100%{opacity:0;transform:translate(-50%,-50%) scale(0.8) rotate(var(--rot))}
+    }
+
+    #controls{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:20}
+    button,a{padding:8px 12px;border-radius:6px;border:1px solid #ccc;background:#f7f7f7;text-decoration:none;color:#111}
+  </style>
+</head>
+<body>
+
+  <div id="floatingPng">
+    <img src="valentine_heart.png" alt="Valentine Heart" />
+  </div>
+
+  <script>
+    (function(){
+
+      /* ── Flood of hearts ── */
+      function spawnFloodHeart(){
+        const el = document.createElement('div');
+        el.className = 'flood-heart';
+        const size = 60 + Math.floor(Math.random() * 120);
+        el.style.width  = size + 'px';
+        el.style.height = size + 'px';
+        el.style.left   = Math.random() * 100 + 'vw';
+        el.style.top    = '-150px';
+        const rot = (Math.random() * 40 - 20).toFixed(1);
+        const sc  = (0.5 + Math.random() * 0.8).toFixed(2);
+        el.style.setProperty('--rot', rot + 'deg');
+        el.style.setProperty('--sc',  sc);
+        const dur = 3 + Math.random() * 4;
+        el.style.animationDuration = dur + 's';
+        el.style.animationDelay    = (Math.random() * 1.5) + 's';
+        const img = document.createElement('img');
+        img.src = 'valentine_heart.png';
+        img.alt = '';
+        el.appendChild(img);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), (dur + 2) * 1000);
+      }
+
+      for(let i = 0; i < 8; i++) setTimeout(spawnFloodHeart, i * 150);
+      setInterval(spawnFloodHeart, 300);
+
+      /* ── Flashing I Love Yous ── */
+      const phrases = ['Anh yêu em  ❤️', 'I Love You!', 'Te Amo ❤️', 'Balo Bashi❤️', 'Anh yêu em 💕', 'You & Me 💖', 'Balo Bashi 😍'];
+      const colors  = ['#ff3c78','#ff6eb4','#e0005a','#ff1493','#c0152a','#ff8fab','#ff0055'];
+
+      function spawnLoveFlash(){
+        const el = document.createElement('div');
+        el.className = 'love-flash';
+        el.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+        const size = 1.5 + Math.random() * 3.5;
+        el.style.fontSize = size + 'rem';
+        el.style.color    = colors[Math.floor(Math.random() * colors.length)];
+        el.style.left     = (10 + Math.random() * 80) + 'vw';
+        el.style.top      = (10 + Math.random() * 80) + 'vh';
+        const rot = (Math.random() * 30 - 15).toFixed(1);
+        el.style.setProperty('--rot', rot + 'deg');
+        const dur = 1.8 + Math.random() * 1.5;
+        el.style.animationDuration = dur + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), dur * 1000);
+      }
+
+      // Stagger the start so they don't all pop at once
+      for(let i = 0; i < 3; i++) setTimeout(spawnLoveFlash, i * 600);
+      setInterval(spawnLoveFlash, 700);
+
+      /* ── Floating main PNG ── */
+      const png     = document.getElementById('floatingPng');
+      const stopBtn = document.getElementById('stopBtn');
+      let running   = true;
+      const padding = 18;
+
+      function placeRandom(){
+        const w = png.offsetWidth  || 500;
+        const h = png.offsetHeight || 500;
+        const maxLeft = Math.max(padding, window.innerWidth  - w - padding);
+        const maxTop  = Math.max(padding, window.innerHeight - h - padding);
+        png.style.left = (Math.floor(Math.random() * (maxLeft - padding + 1)) + padding) + 'px';
+        png.style.top  = (Math.floor(Math.random() * (maxTop  - padding + 1)) + padding) + 'px';
+      }
+
+      setInterval(()=>{ if(running) placeRandom(); }, 1400);
+      window.addEventListener('resize', ()=>{ if(running) placeRandom(); });
+      if(stopBtn) stopBtn.addEventListener('click', ()=>{ running = false; stopBtn.textContent = 'Stopped'; });
+
+      png.style.left = Math.floor((window.innerWidth  - (png.offsetWidth  || 500)) / 2) + 'px';
+      png.style.top  = Math.floor((window.innerHeight - (png.offsetHeight || 500)) / 2) + 'px';
+      setTimeout(placeRandom, 420);
+
+    })();
+  </script>
+</body>
+</html>
